@@ -89,6 +89,21 @@ export default function Kiosk() {
   }, [recordActivity]);
 
   useEffect(() => {
+    if (!products.length) return;
+    const share = new URLSearchParams(window.location.search).get("share");
+    if (!share) return;
+    try {
+      const binary = atob(share);
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      const sharedItems = JSON.parse(new TextDecoder().decode(bytes));
+      const ids = Array.isArray(sharedItems) ? sharedItems.map((item) => item?.id).filter((id) => products.some((product) => product.id === id)).slice(0, MAX_COUNTER) : [];
+      if (ids.length) setCounterIds(ids);
+    } catch {
+      setNotice("This shared selection could not be opened.");
+    }
+  }, [products]);
+
+  useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     let active = true;
     (async () => {
@@ -139,7 +154,8 @@ export default function Kiosk() {
   function goCatalog() {
     if (!ageConfirmed) { setScreen("age"); return; }
     setScreen("catalog");
-    recordActivity();
+    window.clearTimeout(activityTimer.current);
+    activityTimer.current = window.setTimeout(resetSession, SESSION_MS);
   }
 
   async function makeQr() {
@@ -196,7 +212,8 @@ export default function Kiosk() {
           localStorage.setItem("puffbuddy-age-confirmed", "yes");
           setAgeConfirmed(true);
           setScreen("catalog");
-          recordActivity();
+          window.clearTimeout(activityTimer.current);
+          activityTimer.current = window.setTimeout(resetSession, SESSION_MS);
         }}>Yes, I am 21 or older <span>→</span></button>
         <button className="button button-quiet button-full" onClick={() => setScreen("idle")}>No, go back</button>
       </div>
