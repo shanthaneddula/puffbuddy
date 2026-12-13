@@ -20,7 +20,7 @@ A 45-second inactivity timer returns the customer experience to the idle screen 
 
 The kiosk reads the existing `categories` and `products` tables. Product descriptions, highlights, specifications, and image URLs are rendered only when present in the database. Missing values are identified as unavailable; the interface must not infer product characteristics, formulas, strengths, puff counts, or flavor notes.
 
-The brand filters are navigation labels, not a substitute for verified catalog taxonomy. The current filter matcher checks existing brand, product name, and category text. As the catalog schema is normalized, replace this compatibility matcher with explicit brand, line, formula, and strength fields.
+The brand filters are navigation labels, not a substitute for verified catalog taxonomy. The current filter matcher checks existing brand, product name, series, category, and stored specification text. As the catalog schema is normalized, replace this compatibility matcher with explicit brand, line, formula, and strength fields.
 
 ## Configuration
 
