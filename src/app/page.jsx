@@ -30,13 +30,12 @@ function productSpecs(product) {
 
 function matchesFilter(product, filter) {
   if (filter === "All") return true;
-  const brand = String(product.brand || "").toLowerCase();
-  const name = String(product.name || "").toLowerCase();
-  const category = String(product.categories?.name || "").toLowerCase();
-  if (filter === "0% / 2%") return /0%|2%|zero nicotine|low nicotine/i.test([brand, name, category].join(" "));
-  if (filter === "Nixodine") return /nixodine/i.test([brand, name, category].join(" "));
-  if (filter === "Hookah DTL") return /hookah|dtl|starbuzz|olit/i.test([brand, name, category].join(" "));
-  return [brand, name, category].some((value) => value.includes(filter.toLowerCase()));
+  const searchable = [product.brand, product.name, product.categories?.name, product.series, JSON.stringify(product.specs || {})]
+    .map((value) => String(value || "").toLowerCase()).join(" ");
+  if (filter === "0% / 2%") return /0%|2%|zero nicotine|low nicotine/i.test(searchable);
+  if (filter === "Nixodine") return /nixodine/i.test(searchable);
+  if (filter === "Hookah DTL") return /hookah|dtl|starbuzz|olit/i.test(searchable);
+  return searchable.includes(filter.toLowerCase());
 }
 
 export default function Kiosk() {
